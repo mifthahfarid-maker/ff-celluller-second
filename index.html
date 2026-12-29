@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FF Celluller Second</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#17243a;font:14px Arial}header{background:#14233d;color:white;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}main{max-width:1100px;margin:auto;padding:20px}.panel,.card{background:white;border:1px solid #e1e7f0;border-radius:12px;padding:16px;margin-bottom:14px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.value{font-size:24px;font-weight:bold;margin-top:8px}.muted{color:#718096}button{border:0;border-radius:8px;background:#2563eb;color:white;padding:10px 14px;cursor:pointer;font-weight:bold}button.secondary{background:#e8eef7;color:#24344d}button.danger{background:#dc2626;color:white;padding:7px 10px}input,select,textarea{padding:10px;border:1px solid #d7dfeb;border-radius:8px;width:100%;margin:5px 0 12px;font:inherit}textarea{min-height:75px;resize:vertical}label{font-weight:bold;font-size:12px}nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}section{display:none}section.active{display:block}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}table{border-collapse:collapse;width:100%;min-width:650px}th,td{text-align:left;border-bottom:1px solid #e5eaf1;padding:10px}th{color:#718096;font-size:12px}.scroll{overflow:auto}.hide{display:none!important}.notice{background:#fff7df;border:1px solid #f0d78a;padding:12px;border-radius:8px;margin-bottom:12px}@media(max-width:650px){.cards{grid-template-columns:1fr 1fr}.row{grid-template-columns:1fr}main{padding:12px}header{padding:14px}}
+*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#17243a;font:14px Arial}header{background:#14233d;color:white;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}main{max-width:1100px;margin:auto;padding:20px}.panel,.card{background:white;border:1px solid #e1e7f0;border-radius:12px;padding:16px;margin-bottom:14px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.value{font-size:24px;font-weight:bold;margin-top:8px}.muted{color:#718096}button{border:0;border-radius:8px;background:#2563eb;color:white;padding:10px 14px;cursor:pointer;font-weight:bold}button.secondary{background:#e8eef7;color:#24344d}button.danger{background:#dc2626;color:white;padding:7px 10px}input,select,textarea{padding:10px;border:1px solid #d7dfeb;border-radius:8px;width:100%;margin:5px 0 12px;font:inherit}textarea{min-height:75px;resize:vertical}label{font-weight:bold;font-size:12px}nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}section{display:none}section.active{display:block}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}table{border-collapse:collapse;width:100%;min-width:650px}th,td{text-align:left;border-bottom:1px solid #e5eaf1;padding:10px}th{color:#718096;font-size:12px}.scroll{overflow:auto}.hide{display:none!important}.notice{background:#fff7df;border:1px solid #f0d78a;padding:12px;border-radius:8px;margin-bottom:12px}@media(max-width:850px){.cards{grid-template-columns:1fr 1fr}}@media(max-width:650px){.cards{grid-template-columns:1fr 1fr}.row{grid-template-columns:1fr}main{padding:12px}header{padding:14px}}
 </style>
 </head>
 <body>
@@ -25,7 +25,8 @@
 <section id="dash" class="active"><h2>Dashboard</h2><div class="cards">
 <div class="card">Stok tersedia<div class="value" id="stockCount">0</div></div>
 <div class="card">Omzet<div class="value" id="turnover">Rp0</div></div>
-<div class="card">Keuntungan<div class="value" id="profit">Rp0</div></div>
+<div class="card">Keuntungan toko<div class="value" id="profit">Rp0</div></div>
+<div class="card">Bagian karyawan (20%)<div class="value" id="employeeShare">Rp0</div></div>
 </div></section>
 <section id="stock"><h2>Stok HP Second</h2>
 <div class="panel"><h3>Tambah unit HP</h3><div class="row">
@@ -109,13 +110,13 @@ try{await persist();render();alert('Stok berhasil dihapus.')}catch(e){data.phone
 };
 function render(){
 let available=data.phones.filter(p=>p.status==='ready'),validSales=data.sales.filter(s=>!s.returned),turn=validSales.reduce((a,s)=>a+s.price,0),gain=validSales.reduce((a,s)=>a+s.profit,0);
-$('stockCount').textContent=available.length+' unit';$('turnover').textContent=rp(turn);$('profit').textContent=rp(gain);
+$('stockCount').textContent=available.length+' unit';$('turnover').textContent=rp(turn);$('profit').textContent=rp(gain);$('employeeShare').textContent=rp(gain*0.20);
 $('phoneRows').innerHTML=data.phones.map(p=>`<tr><td>${safe(p.brand)} ${safe(p.model)}</td><td>${safe(p.memory)}</td><td>${safe(p.condition)}</td><td>${safe(p.imei)}</td><td>${rp(p.cost)}</td><td>${rp(p.price)}</td><td>${p.status==='ready'?'Tersedia':p.status==='sold'?'Terjual':'Retur'}</td><td>${isAdmin&&p.status==='ready'?`<button class="danger" onclick="deletePhone('${String(p.id).replace(/'/g,'')}')">Hapus</button>`:'-'}</td></tr>`).join('')||'<tr><td colspan="8">Belum ada stok.</td></tr>';
 $('saleItem').innerHTML=available.map(p=>`<option value="${p.id}">${safe(p.brand)} ${safe(p.model)} — ${safe(p.imei)} (${rp(p.price)})</option>`).join('');
 $('saleRows').innerHTML=data.sales.map(s=>`<tr><td>${safe(s.date)}</td><td>${safe(s.seller||'-')}</td><td>${safe(s.buyer)}</td><td>${safe(s.phone)}</td><td>${safe(s.imei)}</td><td>${rp(s.price)}</td><td>${rp(s.profit)}</td><td>${s.returned?'Diretur':'Selesai'}</td></tr>`).join('')||'<tr><td colspan="8">Belum ada penjualan.</td></tr>';
 $('returnSale').innerHTML=data.sales.filter(s=>!s.returned).map(s=>`<option value="${s.id}">${safe(s.date)} — ${safe(s.buyer)} — ${safe(s.phone)} / ${safe(s.imei)}</option>`).join('');
 $('returnRows').innerHTML=data.returns.map(r=>`<tr><td>${safe(r.date)}</td><td>${safe(r.buyer)}</td><td>${safe(r.phone)}</td><td>${safe(r.imei)}</td><td>${safe(r.reason)}</td><td>${safe(r.processedBy)}</td></tr>`).join('')||'<tr><td colspan="6">Belum ada retur.</td></tr>';
-$('reportText').textContent=`${validSales.length} transaksi aktif • ${data.sales.filter(s=>s.returned).length} transaksi diretur • Omzet ${rp(turn)} • Laba kotor ${rp(gain)}`;
+$('reportText').textContent=`${validSales.length} transaksi aktif • ${data.sales.filter(s=>s.returned).length} transaksi diretur • Omzet ${rp(turn)} • Keuntungan toko ${rp(gain)} • Bagian karyawan 20% ${rp(gain*0.20)}`;
 }
 $('saleItem').onchange=()=>{let p=data.phones.find(x=>x.id==$('saleItem').value);$('saleAmount').value=p?.price||''};
 $('csv').onclick=()=>{
